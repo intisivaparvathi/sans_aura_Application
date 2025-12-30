@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Thank you</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;text-align:center;padding:40px} .btn{display:inline-block;padding:10px 16px;background:#2b6fb2;color:#fff;border-radius:4px;text-decoration:none}</style>
+</head>
+<body>
+  <h1 id="title">Thank you!</h1>
+  <p id="message">Your payment details have been submitted.</p>
+  <div id="action"></div>
+  <p><a href="/form.html">Submit another</a></p>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const status = params.get('status');
+const deepLink = params.get('deepLink');
+const messageEl = document.getElementById('message');
+const actionEl = document.getElementById('action');
+
+if (status === 'VALID') {
+  messageEl.textContent = 'Payment validated successfully.';
+  if (deepLink) {
+    // show a button that opens the bot deep link in a new tab
+    const a = document.createElement('a');
+    a.href = deepLink;
+    a.className = 'btn';
+    a.target = '_blank';
+    a.textContent = 'Open Telegram Bot';
+    actionEl.appendChild(a);
+
+    const note = document.createElement('p');
+    note.textContent = 'Click the button to open the Telegram bot and start the chat so we can message you.';
+    actionEl.appendChild(note);
+  } else {
+    const note = document.createElement('p');
+    note.textContent = 'We could not generate a bot link. Please try again or contact support.';
+    actionEl.appendChild(note);
+  }
+} else if (status === 'INVALID_MATCH') {
+  messageEl.textContent = 'Payment IDs did not match. Please re-check your details.';
+} else {
+  messageEl.textContent = 'Your payment details have been submitted. If the payment IDs matched, you will receive instructions to join the Telegram bot.';
+}
+</script>
+</body>
+</html>

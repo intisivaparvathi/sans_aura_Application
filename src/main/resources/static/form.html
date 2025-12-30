@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Payment Submission</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; }
+    label { display:block; margin-top:10px }
+    input[type=text] { width:100%; padding:8px }
+    button { margin-top:12px; padding:8px 16px }
+    .error { color: #a00 }
+  </style>
+</head>
+<body>
+  <h1>Payment Submission</h1>
+  <p>Fill in the payment details. After submit you'll be redirected to a thank you page.</p>
+  <form id="paymentForm">
+    <label>Payment ID
+      <input type="text" name="paymentId" required />
+    </label>
+    <label>Telegram Username
+      <input type="text" name="telegramUsername" placeholder="e.g. hiii" />
+    </label>
+    <div class="error" id="error"></div>
+    <button type="submit">Submit</button>
+  </form>
+
+<script>
+const form = document.getElementById('paymentForm');
+const errorDiv = document.getElementById('error');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorDiv.textContent = '';
+  const fd = new FormData(form);
+  const body = {
+    paymentId: fd.get('paymentId')?.trim(),
+    telegramUsername: fd.get('telegramUsername')?.trim()
+  };
+
+  // Basic client-side validation
+  if (!body.paymentId) {
+    errorDiv.textContent = 'Payment ID is required.';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/payments/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      errorDiv.textContent = 'Submission failed: ' + txt;
+      return;
+    }
+
+    // parse JSON response
+    const json = await res.json();
+    // pass deepLink and status to thankyou page via query params
+    const params = new URLSearchParams();
+    if (json.validationStatus) params.set('status', json.validationStatus);
+    if (json.deepLink) params.set('deepLink', json.deepLink);
+
+    window.location.href = '/thankyou.html?' + params.toString();
+  } catch (err) {
+    console.error(err);
+    errorDiv.textContent = 'Network error while submitting';
+  }
+});
+</script>
+</body>
+</html>
